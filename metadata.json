@@ -1,0 +1,6 @@
+{
+  "name": "Tinney's World Backend",
+  "description": "Scalable, modular, multi-server ready e-commerce backend platform for Tinney's World (Bangladesh) with MongoDB, Redis, Cloudinary/R2 storage, Courier & Payment adapters, Resend, Firebase Push, and Super Admin RBAC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

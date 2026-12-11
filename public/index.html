@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tinney's World Backend — API Integration Portal</title>
+  <meta name="description" content="Tinney's World Scalable E-commerce Backend API & Integration Reference" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --brand: #0f766e;
+      --brand-soft: #ccfbf1;
+      --get: #0369a1;
+      --get-bg: #e0f2fe;
+      --post: #15803d;
+      --post-bg: #dcfce7;
+      --put: #b45309;
+      --put-bg: #fef3c7;
+      --patch: #6d28d9;
+      --patch-bg: #ede9fe;
+      --delete: #b91c1c;
+      --delete-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--brand); }
+    .brand span { font-size: 0.85rem; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+    main { padding: 24px 0 64px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .endpoint-list { display: flex; flex-direction: column; gap: 10px; }
+    .endpoint {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .endpoint-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .endpoint-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+    .method {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      min-width: 66px;
+      text-align: center;
+    }
+    .method-GET { color: var(--get); background: var(--get-bg); }
+    .method-POST { color: var(--post); background: var(--post-bg); }
+    .method-PUT { color: var(--put); background: var(--put-bg); }
+    .method-PATCH { color: var(--patch); background: var(--patch-bg); }
+    .method-DELETE { color: var(--delete); background: var(--delete-bg); }
+    .url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 500;
+      word-break: break-all;
+    }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .tag {
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #334155;
+      font-weight: 500;
+    }
+    .summary-text { margin: 8px 0 0; font-size: 0.92rem; color: var(--muted); }
+    pre {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+    .roles-section { margin-top: 32px; }
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 760px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <h1 id="portal-title">Tinney's World — ব্যাকএন্ড এপিআই পোর্টাল</h1>
+        <span id="portal-subtitle">স্কেলেবল ই-কমার্স প্ল্যাটফর্ম REST API ও ইন্টিগ্রেশন ডকুমেন্টেশন</span>
+      </div>
+      <nav class="controls" aria-label="Language switcher">
+        <button type="button" class="lang-btn" id="btn-bn" aria-pressed="true">বাংলা</button>
+        <button type="button" class="lang-btn" id="btn-en" aria-pressed="false">English</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary-grid" aria-label="Platform overview">
+      <div class="card">
+        <div class="card-label" id="lbl-api-version">API Version</div>
+        <div class="card-value" id="val-version">v1.0.0</div>
+      </div>
+      <div class="card">
+        <div class="card-label" id="lbl-endpoints">Documented Endpoints</div>
+        <div class="card-value" id="val-endpoints">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label" id="lbl-roles">RBAC Roles</div>
+        <div class="card-value" id="val-roles">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label" id="lbl-storage">Storage & Services</div>
+        <div class="card-value" id="val-services">MongoDB · Redis · R2/Cloudinary</div>
+      </div>
+    </section>
+
+    <section class="filters" aria-label="Filter API endpoints">
+      <div class="field">
+        <label for="search-input" id="lbl-search">Search URL or description</label>
+        <input id="search-input" type="search" placeholder="/api/v1/orders, Google, Steadfast..." />
+      </div>
+      <div class="field">
+        <label for="module-select" id="lbl-module">Module</label>
+        <select id="module-select">
+          <option value="all">All Modules</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="auth-select" id="lbl-auth">Access Level</label>
+        <select id="auth-select">
+          <option value="all">All Access Levels</option>
+          <option value="Public">Public</option>
+          <option value="Guest / Authenticated">Guest / Authenticated</option>
+          <option value="Authenticated">Authenticated</option>
+          <option value="RBAC Staff">RBAC Staff</option>
+          <option value="Super Admin">Super Admin</option>
+        </select>
+      </div>
+    </section>
+
+    <section aria-label="API Endpoints">
+      <div id="endpoint-list" class="endpoint-list"></div>
+    </section>
+
+    <section class="roles-section" aria-label="User Roles">
+      <h2 id="lbl-roles-heading">রোল ও পারমিশন ম্যাট্রিক্স (RBAC)</h2>
+      <div id="roles-grid" class="roles-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    let currentLang = 'bn';
+    let specData = null;
+
+    const UI_COPY = {
+      bn: {
+        title: "Tinney's World — ব্যাকএন্ড এপিআই পোর্টাল",
+        subtitle: "স্কেলেবল ই-কমার্স প্ল্যাটফর্ম REST API ও ইন্টিগ্রেশন ডকুমেন্টেশন",
+        endpoints: "মোট এপিআই এন্ডপয়েন্ট",
+        roles: "মোট ইউজার রোল",
+        search: "এন্ডপয়েন্ট বা বিবরণ খুঁজুন",
+        module: "মডিউল নির্বাচন",
+        auth: "অ্যাক্সেস লেভেল",
+        rolesHeading: "রোল ও পারমিশন ম্যাট্রিক্স (RBAC)",
+      },
+      en: {
+        title: "Tinney's World — Backend API Portal",
+        subtitle: "Scalable E-commerce Platform REST API & Integration Documentation",
+        endpoints: "Documented Endpoints",
+        roles: "RBAC User Roles",
+        search: "Search URL or description",
+        module: "Module",
+        auth: "Access Level",
+        rolesHeading: "Roles & Permissions Matrix (RBAC)",
+      }
+    };
+
+    function applyCopy() {
+      const c = UI_COPY[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById('portal-title').textContent = c.title;
+      document.getElementById('portal-subtitle').textContent = c.subtitle;
+      document.getElementById('lbl-endpoints').textContent = c.endpoints;
+      document.getElementById('lbl-roles').textContent = c.roles;
+      document.getElementById('lbl-search').textContent = c.search;
+      document.getElementById('lbl-module').textContent = c.module;
+      document.getElementById('lbl-auth').textContent = c.auth;
+      document.getElementById('lbl-roles-heading').textContent = c.rolesHeading;
+      document.getElementById('btn-bn').setAttribute('aria-pressed', String(currentLang === 'bn'));
+      document.getElementById('btn-en').setAttribute('aria-pressed', String(currentLang === 'en'));
+    }
+
+    function createEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function render() {
+      if (!specData) return;
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const mod = document.getElementById('module-select').value;
+      const auth = document.getElementById('auth-select').value;
+
+      const list = document.getElementById('endpoint-list');
+      list.replaceChildren();
+
+      const filtered = specData.endpoints.filter((ep) => {
+        if (mod !== 'all' && ep.module !== mod) return false;
+        if (auth !== 'all' && ep.auth !== auth) return false;
+        if (q) {
+          const hay = `${ep.url} ${ep.module} ${ep.summary.bn} ${ep.summary.en} ${ep.method}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const empty = createEl(
+          'div',
+          'card',
+          currentLang === 'bn'
+            ? 'কোনো এন্ডপয়েন্ট পাওয়া যায়নি। অনুগ্রহ করে ফিল্টার পরিবর্তন করুন।'
+            : 'No matching API endpoints found. Try clearing your filters.'
+        );
+        list.appendChild(empty);
+      }
+
+      for (const ep of filtered) {
+        const card = createEl('article', 'endpoint');
+        const top = createEl('div', 'endpoint-top');
+        const left = createEl('div', 'endpoint-left');
+        left.appendChild(createEl('span', `method method-${ep.method}`, ep.method));
+        left.appendChild(createEl('code', 'url', ep.url));
+
+        const tags = createEl('div', 'meta-tags');
+        tags.appendChild(createEl('span', 'tag', ep.module));
+        tags.appendChild(createEl('span', 'tag', ep.auth));
+        if (ep.permission) tags.appendChild(createEl('span', 'tag', ep.permission));
+
+        top.appendChild(left);
+        top.appendChild(tags);
+        card.appendChild(top);
+        card.appendChild(createEl('p', 'summary-text', ep.summary[currentLang] || ep.summary.en));
+
+        if (ep.body || ep.query) {
+          const payloadObj = {};
+          if (ep.query) payloadObj.query = ep.query;
+          if (ep.body) payloadObj.body = ep.body;
+          card.appendChild(createEl('pre', '', JSON.stringify(payloadObj, null, 2)));
+        }
+
+        list.appendChild(card);
+      }
+
+      const rolesGrid = document.getElementById('roles-grid');
+      rolesGrid.replaceChildren();
+      for (const role of specData.roles) {
+        const card = createEl('div', 'card');
+        card.appendChild(createEl('strong', '', role));
+        const perms = specData.rolePermissionsMatrix[role] || [];
+        const desc = perms.includes('*')
+          ? 'Full Super Admin Access (*)'
+          : perms.length
+          ? perms.join(', ')
+          : 'Customer / Guest Storefront Scope';
+        card.appendChild(createEl('p', 'summary-text', desc));
+        rolesGrid.appendChild(card);
+      }
+    }
+
+    async function init() {
+      applyCopy();
+      const res = await fetch('/api/v1/docs/spec');
+      specData = await res.json();
+      document.getElementById('val-version').textContent = `v${specData.version}`;
+      document.getElementById('val-endpoints').textContent = String(specData.totalEndpointsDocumented);
+      document.getElementById('val-roles').textContent = String(specData.roles.length);
+
+      const modules = Array.from(new Set(specData.endpoints.map((e) => e.module)));
+      const select = document.getElementById('module-select');
+      for (const m of modules) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        select.appendChild(opt);
+      }
+      render();
+    }
+
+    document.getElementById('btn-bn').addEventListener('click', () => { currentLang = 'bn'; applyCopy(); render(); });
+    document.getElementById('btn-en').addEventListener('click', () => { currentLang = 'en'; applyCopy(); render(); });
+    document.getElementById('search-input').addEventListener('input', render);
+    document.getElementById('module-select').addEventListener('change', render);
+    document.getElementById('auth-select').addEventListener('change', render);
+
+    init().catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Private keys, certificates, and credential files
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*service-account*.json
+credentials.json
+secrets.json
+
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+
+# Logs, caches, temporary files, and local data
+*.log
+npm-debug.log*
+yarn-debug.log*
+.cache/
+.temp/
+.tmp/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak.gz
+.aistudio/
+
+# Documentation and planning files are intentionally not published
+*.md
+*.mdx
+*.markdown
+*.rst
+*.adoc
+
+# IDE and operating system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.vs/
