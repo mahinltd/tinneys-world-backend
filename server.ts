@@ -19,8 +19,11 @@ async function startServer() {
   const server = http.createServer(app);
 
   server.listen(PORT, '0.0.0.0', () => {
-    const appUrl = process.env.APP_URL;
     const environment = process.env.NODE_ENV || 'development';
+    const appUrl =
+      process.env.APP_URL ||
+      process.env.RENDER_EXTERNAL_URL ||
+      (environment === 'production' ? undefined : `http://localhost:${PORT}`);
     console.log(
       `[Tinney's World Backend] Listening on port ${PORT} (${environment})${appUrl ? ` | ${appUrl}` : ''}`
     );

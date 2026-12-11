@@ -241,6 +241,48 @@ async function bootstrapRoles() {
       await Role.collection.dropIndex('id_1');
       console.log('[Bootstrap] Removed legacy roles index id_1.');
     }
+
+    const roleDocuments = await Role.collection
+      .find({}, { projection: { _id: 1, id: 1, slug: 1, name: 1 } })
+      .toArray();
+    const usedSlugs = new Set<string>();
+
+    for (const roleDocument of roleDocuments) {
+      const role = roleDocument as {
+        _id: unknown;
+        id?: unknown;
+        slug?: unknown;
+        name?: { bn?: unknown; en?: unknown };
+      };
+      const currentSlug = typeof role.slug === 'string' ? role.slug.trim().toLowerCase() : '';
+      const legacyValue =
+        (typeof role.id === 'string' && role.id) ||
+        role.name?.en ||
+        role.name?.bn;
+      const generatedSlug = String(legacyValue || `role_${String(role._id).slice(-8)}`)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+
+      let finalSlug = currentSlug
+        ? currentSlug.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+        : generatedSlug || `role_${String(role._id).slice(-8)}`;
+
+      if (!finalSlug || usedSlugs.has(finalSlug)) {
+        const suffix = String(role._id).replace(/[^a-z0-9]/gi, '').slice(-8).toLowerCase();
+        finalSlug = `${generatedSlug || 'role'}_${suffix || 'legacy'}`;
+        let sequence = 2;
+        while (usedSlugs.has(finalSlug)) {
+          finalSlug = `${generatedSlug || 'role'}_${suffix || 'legacy'}_${sequence++}`;
+        }
+      }
+
+      usedSlugs.add(finalSlug);
+      if (role.slug !== finalSlug) {
+        await Role.collection.updateOne({ _id: roleDocument._id }, { $set: { slug: finalSlug } });
+      }
+    }
   } catch (err) {
     const mongoError = err as { code?: number; codeName?: string };
     if (mongoError.code !== 26 && mongoError.codeName !== 'NamespaceNotFound') {
