@@ -235,6 +235,21 @@ async function bootstrapSuperAdmin() {
 }
 
 async function bootstrapRoles() {
+  try {
+    const indexes = await Role.collection.indexes();
+    if (indexes.some((index) => index.name === 'id_1')) {
+      await Role.collection.dropIndex('id_1');
+      console.log('[Bootstrap] Removed legacy roles index id_1.');
+    }
+  } catch (err) {
+    const mongoError = err as { code?: number; codeName?: string };
+    if (mongoError.code !== 26 && mongoError.codeName !== 'NamespaceNotFound') {
+      throw err;
+    }
+  }
+
+  await Role.syncIndexes();
+
   for (const roleSlug of ALL_ROLES) {
     const existing = await Role.findOne({ slug: roleSlug });
     if (!existing) {
